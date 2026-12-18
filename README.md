@@ -20,10 +20,26 @@ Está pensada para ejecutarse en un iPhone, en orientación horizontal izquierda
 
 **Personaje fuera de rango: se detiene y, pasados unos segundos, "muere" (saluda)**
 
-![fuera de rango](gifs//fuera-de-rango.gif)
+![fuera de rango](gifs/fuera-de-rango.gif)
+
+**Personaje atacando y saltando**
+![fuera de rango](gifs/salto-ataque.gif)
 
 ### Lectura de sensores en la UI
 El script `SensorReaderUI.cs` recorre `InputSystem.devices`, habilita cada `Sensor` encontrado y escribe sus valores en un `TextMeshPro` de un `Canvas`. También se inicia el GPS (`Input.location.Start()`) y la brújula (`Input.compass.enabled = true`) para mostrar la latitud, la longitud y el `trueHeading`. Los sensores que no existen en el dispositivo (por ejemplo los exclusivos de Android, como luz, presión o contador de pasos) simplemente no aparecen.
+
+**Medidas de los sensores**
+
+| Sensor | Prueba 1 (móvil algo inclinado, fuera de rango) | Prueba 2 (móvil casi plano, dentro de rango) |
+|---|---|---|
+| Accelerometer (x, y, z) | (0.04, -0.16, -0.98) | (0.04, -0.03, -1.00) |
+| Gyroscope | (0.03, 0.00, -0.01) | (0.74, 0.08, -0.06) |
+| Gravity | (0.04, -0.15, -0.99) | (0.03, -0.06, -1.00) |
+| Attitude (x, y, z, w) | (-0.07, 0.04, 0.66, -0.74) | (-0.03, 0.01, 0.72, -0.69) |
+| Linear Accel | (0.00, -0.01, 0.00) | (0.01, 0.03, 0.00) |
+| Steps | 0 | 0 |
+| GPS (lat, lon) | 28.468800, -16.262140 | 28.468800, -16.262140 |
+| Brújula (`trueHeading`) | 143.8° | 195.0° |
 
 ### Mirar siempre al norte
 En `UpdateNorthOrientation()` se lee `Input.compass.trueHeading` (activando antes el servicio de localización y `Input.compass.enabled = true`) y se calcula la rotación objetivo `Quaternion.Euler(0, -heading, 0)`. El personaje gira hacia ella con `Quaternion.Slerp`, de forma que el giro es suave y no a saltos aunque el usuario dé vueltas sobre sí mismo. La pantalla se fuerza a `LandscapeLeft` en `Awake()`. Mientras el personaje solo se reorienta sin desplazarse, se queda en **Idle**.
@@ -61,3 +77,4 @@ Creé un Animator propio (`MobileCharacter.controller`) mediante un script de ed
 | Fuera de rango más de 5 s | Death | `wave` (saludar) |
 
 Para depurar, la app muestra en pantalla (centrado arriba, sobre un fondo oscuro) el estado actual, los valores de inclinación, la brújula, el estado y las coordenadas del GPS y el contador de tiempo fuera de rango.
+
